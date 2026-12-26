@@ -7,7 +7,7 @@ const nextConfig = {
     agentFeedback: true,
   },
   basePath,
-  ...(basePath ? {
+  ...((process.env.GITHUB_PAGES === "true" || basePath) ? {
     output: "export",
     trailingSlash: true,
     images: { unoptimized: true },
