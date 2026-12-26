@@ -1,7 +1,10 @@
 "use client";
 
+import HomeSections from "./home-sections";
+import { useStoryDialog } from "./site-shell";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import heroDesertBackground from "../public/img/hero-desert-background.webp";
 import heroHorseRider from "../public/img/hero-horse-rider.webp";
 import alley from "../public/img/hero-moonlit-alley-background.webp";
@@ -62,63 +65,52 @@ const slides = [
   },
 ];
 
-const navigation = [
-  {
-    title: "Who Is Ali?",
-    body: "Ali ibn Abi Talib was the cousin and son-in-law of the Prophet Muhammad. Among the first to embrace Islam, he became the fourth caliph and is revered by Shia Muslims as the first Imam.",
-  },
-  {
-    title: "About the Live Like Ali Movement",
-    body: "Live Like Ali invites people of every background to explore Imam Ali’s life through choices we all face. When someone needs protection, what are we willing to risk? When we hold power, how do we treat those who have less?",
-  },
-  {
-    title: "Encyclopedia",
-    body: (
-      <dl>
-        <dt>Caliph</dt>
-        <dd>A leader of the Muslim community. Ali was the fourth caliph.</dd>
-        <dt>Imam</dt>
-        <dd>A guide or leader. In Shia Islam, Ali is recognized as the first Imam.</dd>
-        <dt>Nahj al-Balagha</dt>
-        <dd>A collection of sermons, letters and sayings attributed to Ali.</dd>
-      </dl>
-    ),
-  },
-  {
-    title: "Facets of His Character",
-    body: (
-      <dl>
-        <dt>Courage</dt>
-        <dd>Ali risked his life to protect the Prophet on the night of his departure from Mecca.</dd>
-        <dt>Humility</dt>
-        <dd>Ali encouraged people to admit when they did not know an answer.</dd>
-        <dt>Patience</dt>
-        <dd>He compared the role of patience in faith to that of the head in the body.</dd>
-      </dl>
-    ),
-  },
-  {
-    title: "Sayings",
-    body: (
-      <figure>
-        <blockquote>“The worth of every man is in his attainments.”</blockquote>
-        <figcaption>
-          <a href="https://al-islam.org/nahjul-balagha-part-2-letters-and-sayings/selections-sayings-and-preaching-amir-al-muminin-ali">
-            Nahj al-Balagha, Saying 81
-          </a>
-        </figcaption>
-      </figure>
-    ),
-  },
-];
+const HOLD_MS = 7000;
+const FADE_MS = 2400;
+const timing = {
+  "--hold": `${HOLD_MS}ms`,
+  "--fade": `${FADE_MS}ms`,
+  "--life": "calc(var(--hold) + var(--fade))",
+};
+
+function shuffledDeck(exclude) {
+  const deck = slides.map((_, i) => i).filter(i => i !== exclude);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
 
 export default function Home() {
+  return (
+    <main>
+      <Hero />
+      <HomeSections />
+    </main>
+  );
+}
+
+function Hero() {
+  for (const { background, subject } of slides) {
+    preload(background.src, { as: "image" });
+    preload(subject.src, { as: "image" });
+  }
+
+  const { dialog, dialogOpen, open } = useStoryDialog();
   const scene = useRef(null);
-  const dialog = useRef(null);
-  const [index, setIndex] = useState(0);
-  const slide = slides[index];
+  const deck = useRef([]);
+  const [layers, setLayers] = useState([{ id: 0, index: 0, state: "show" }]);
+  const { id, index } = layers.at(-1);
+  const [caption, setCaption] = useState(0);
   const touch = useRef(null);
-  const [story, setStory] = useState(null);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(scene.current);
+    return () => observer.disconnect();
+  }, []);
   const [motion, setMotion] = useState(true);
 
   useEffect(() => {
@@ -129,11 +121,48 @@ export default function Home() {
     return () => preference.removeEventListener("change", sync);
   }, []);
 
-  function changeSlide(step) {
-    setIndex(current => (current + step + slides.length) % slides.length);
-  }
+  const slide = slides[motion ? caption : index];
+
+  const changeSlide = useCallback((step) => {
+    if (dialogOpen) return;
+    let next;
+    if (step) {
+      deck.current = [];
+      next = (index + step + slides.length) % slides.length;
+    } else {
+      if (!deck.current.length) deck.current = shuffledDeck(index);
+      next = deck.current.pop();
+    }
+    const incoming = { id: id + 1, index: next, state: motion ? "in" : "show" };
+    setLayers(current => motion
+      ? [{ ...current.at(-1), state: "out" }, incoming]
+      : [incoming]);
+    if (!motion) setCaption(next);
+  }, [id, index, motion, dialogOpen]);
 
   useEffect(() => {
+    if (!visible || !motion || dialogOpen || slides.length < 2) return;
+    const timer = setTimeout(() => changeSlide(), HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [visible, motion, dialogOpen, changeSlide]);
+
+  // Keep the zoom wrapper mounted as its inner scene changes from enter to show.
+  useEffect(() => {
+    if (!id) return;
+    const textTimer = setTimeout(() => setCaption(index), FADE_MS * 0.58);
+    const removeTimer = setTimeout(() => setLayers(current => current.slice(-1)), FADE_MS + 40);
+    const finishTimer = setTimeout(() => setLayers(current =>
+      current.map(layer => layer.id === id ? { ...layer, state: "show" } : layer)
+    ), FADE_MS + 80);
+    return () => {
+      clearTimeout(textTimer);
+      clearTimeout(removeTimer);
+      clearTimeout(finishTimer);
+    };
+  }, [id, index]);
+
+  useEffect(() => {
+    if (!visible) return;
     function onKey(event) {
       if (dialog.current.open || event.altKey || event.metaKey || event.ctrlKey) return;
       if (event.key === "ArrowRight") changeSlide(1);
@@ -141,7 +170,7 @@ export default function Home() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [visible, changeSlide, dialog]);
 
   useEffect(() => {
     const layer = scene.current;
@@ -225,15 +254,10 @@ export default function Home() {
       root.removeEventListener("pointerleave", pause);
       modal.removeEventListener("close", pause);
     };
-  }, [motion]);
-
-  function open(item) {
-    setStory(item);
-    dialog.current.showModal();
-  }
+  }, [motion, dialog]);
 
   return (
-    <main
+    <div className="home"
       onTouchStart={event => {
         touch.current = !dialog.current.open && event.touches.length === 1 ? event.touches[0] : null;
       }}
@@ -246,32 +270,30 @@ export default function Home() {
         if (Math.abs(dx) > Math.max(50, Math.abs(dy))) changeSlide(dx < 0 ? 1 : -1);
       }}
     >
-      <div className="scene" ref={scene} aria-hidden="true">
-        {slides.map(item => (
-          <div key={item.theme} className={`frame ${item.theme}`} data-active={item === slide}>
-            <Image className="backdrop" src={item.background} alt="" unoptimized preload />
-            <div className="subject">
-              <Image src={item.subject} alt="" unoptimized preload />
+      <div className="scene" ref={scene} style={timing} data-motion={motion} aria-hidden="true">
+        {layers.map(layer => {
+          const item = slides[layer.index];
+          const fade = layer.state === "out" ? "bloom-exit" : layer.state === "in" ? "bloom-enter" : "";
+          return (
+            <div key={layer.id} className="bloom-grow" data-state={layer.state}>
+              <div className={`frame ${item.theme} ${fade}`}>
+                <Image className="backdrop" src={item.background} alt="" unoptimized loading="eager" />
+                <div className="subject">
+                  <Image src={item.subject} alt="" unoptimized loading="eager" />
+                </div>
+              </div>
             </div>
+          );
+        })}
+        {motion && layers.length > 1 && (
+          <div key={`veil-${id}`} className="bloom-overlay">
+            <div className="bloom-veil is-on" />
           </div>
-        ))}
+        )}
       </div>
-      <header>
-        <div className="brand"><Image src="/icon.svg" width={46} height={46} alt="" />Live Like Ali</div>
-        <nav aria-label="Main">
-          {navigation.map(item => (
-            <button key={item.title} onClick={() => open(item)} aria-haspopup="dialog">
-              {item.title}
-            </button>
-          ))}
-          <button className="menu-toggle" onClick={() => open(null)} aria-label="Menu" aria-haspopup="dialog">
-            <svg className="menu" viewBox="0 0 32 24"><path d="M0 8h32M8 16h24"/></svg>
-          </button>
-        </nav>
-      </header>
-      <article data-theme={slide.theme}>
+      <article data-theme={slide.theme} data-changing={motion && caption !== index}>
         <div className="eyebrow">Imam Ali ibn Abi Talib</div>
-        <div aria-live="polite" aria-atomic="true">
+        <div aria-live={motion ? "off" : "polite"} aria-atomic="true">
           <h1>{slide.heading}</h1>
           <p>{slide.summary}</p>
         </div>
@@ -280,8 +302,8 @@ export default function Home() {
           <svg viewBox="0 0 24 24"><path d="M1 12h21m-7-7 7 7-7 7"/></svg>
         </button>
       </article>
-      <footer>
-        <span className="hint"><svg viewBox="0 0 20 28"><rect x="2" y="1" width="16" height="26" rx="8"/><path d="M10 6v6"/></svg>Move your mouse</span>
+      <div className="slide-bar">
+        <a className="hint" href="#intro"><svg viewBox="0 0 20 28"><rect x="2" y="1" width="16" height="26" rx="8"/><path d="M10 6v6"/></svg>Scroll to discover</a>
         <div className="controls" role="group" aria-label="Slides">
           <button aria-label="Previous slide" onClick={() => changeSlide(-1)}>
             <svg viewBox="0 0 24 24"><path d="M22 12H2m7-7-7 7 7 7"/></svg>
@@ -291,20 +313,11 @@ export default function Home() {
             <svg viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7"/></svg>
           </button>
         </div>
-        <button className="motion" aria-pressed={motion} onClick={() => setMotion(!motion)}>
+        <button className="motion" aria-label="Automatic slides and motion" aria-pressed={motion} onClick={() => setMotion(!motion)}>
           {motion ? "Motion on" : "Motion off"}
           <span><svg viewBox="0 0 20 20"><path d={motion ? "M7 4v12M13 4v12" : "M6 4l10 6-10 6Z"}/></svg></span>
         </button>
-      </footer>
-      <dialog ref={dialog} aria-labelledby="heading" onClick={e => {if (e.target === dialog.current) dialog.current.close();}}>
-        <section>
-          <button className="close" aria-label="Close" onClick={() => dialog.current.close()}>×</button>
-          <h2 id="heading">{story?.title ?? "Live Like Ali"}</h2>
-          {story === null ? navigation.map(item => (
-            <button key={item.title} onClick={() => setStory(item)}>{item.title}</button>
-          )) : typeof story.body === "string" ? <p>{story.body}</p> : story.body}
-        </section>
-      </dialog>
-    </main>
+      </div>
+    </div>
   );
 }

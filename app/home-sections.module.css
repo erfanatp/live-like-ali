@@ -1,0 +1,85 @@
+.intro, .choices {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 7vw;
+  padding: clamp(72px, 8vw, 148px) 9vw;
+  scroll-margin-top: 76px;
+}
+.intro {
+  color: #302217;
+  background: radial-gradient(ellipse at 65% 40%, #fff9e9, #efdfc3 85%);
+}
+.arch {
+  position: relative;
+  width: 89%;
+  margin: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 2px 2px / 40% 40% 2px 2px;
+  outline: 1px solid #ac8554;
+  outline-offset: 10px;
+  box-shadow: 0 16px 36px #57381429;
+}
+.arch img, .painting img { object-fit: cover; border-radius: inherit; }
+.intro h2, .choices h2 {
+  font-size: clamp(58px, 6.6vw, 120px);
+  line-height: 1;
+  letter-spacing: -.05em;
+  color: inherit;
+  margin: 24px 0;
+}
+.intro em, .choices em { margin: 0; white-space: nowrap; }
+.intro em, .intro :global(.eyebrow) { color: #86531b; }
+.intro p, .choices p { max-width: 36em; }
+.intro p { color: #503f30; margin-top: 1em; }
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 30px;
+  border-bottom: 1px solid #a07949;
+  font-weight: 600;
+  padding-bottom: 6px;
+}
+.link:hover { color: #86531b; }
+.link span, .choices button span { font-size: 23px; line-height: 1; }
+.choices {
+  position: relative;
+  background: #101c19;
+  grid-template-columns: 53% 1fr;
+}
+.painting {
+  position: absolute;
+  inset: 0 0 0 48%;
+  mask-image: linear-gradient(90deg, transparent, black 55%);
+}
+.content { position: relative; }
+.choices h2 { max-width: 10ch; }
+.topics { display: flex; gap: clamp(16px, 2.6vw, 48px); border-bottom: 1px solid #f1ca833b; }
+.topics button {
+  padding: 14px 0;
+  font-size: clamp(14px, 1.2vw, 20px);
+  border-bottom: 2px solid transparent;
+}
+.topics button[aria-pressed="true"] { color: var(--gold); border-color: currentColor; }
+.situation { margin-top: 28px; }
+.situation h3, .situation > p:only-child {
+  font: 400 clamp(23px, 2vw, 36px)/1.35 "Times New Roman", serif;
+  color: #fff9e9;
+}
+.situation h3 { margin-bottom: 12px; }
+.situation a { font-size: 14px; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .intro, .choices { grid-template-columns: 1fr; gap: 48px; padding-inline: 7vw; }
+  .arch { width: min(85%, 360px); aspect-ratio: 1; }
+  .choices { padding-top: 0; gap: 0; }
+  .painting {
+    position: relative;
+    inset: auto;
+    height: clamp(210px, 68vw, 380px);
+    margin-inline: -7vw;
+    mask-image: linear-gradient(black 45%, transparent);
+  }
+  .content { margin-top: -28px; }
+  .topics { justify-content: space-between; }
+}

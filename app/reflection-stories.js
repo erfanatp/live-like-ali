@@ -1,0 +1,32 @@
+export const stories = [
+  {
+    topic: "Power",
+    scenario: "You make the work schedule. You could give yourself every weekend off, but a colleague would miss seeing his children. How would you divide the shifts?",
+    image: "leadership",
+    heading: "What’s a worn sandal worth?",
+    story: "A friend found Ali mending a sandal. To his friend, it was worthless. Ali said he’d rather have that sandal than rule over people, unless leading them gave him a chance to defend a right or stop a wrong.",
+    question: "If you had the final say at work today, whose interests would you protect?",
+    source: "Sermon 33",
+    url: "https://al-islam.org/nahjul-balagha-part-1-sermons/sermon-33-verily-god-sent-muhammad",
+  },
+  {
+    topic: "Fairness",
+    scenario: "Your friends have picked a restaurant for your birthday. One friend quietly tells you she can’t afford it. What would you change?",
+    image: "table",
+    heading: "Who was missing from dinner?",
+    story: "When the governor of Basra attended a feast, Ali wrote to him about the guest list. The wealthy had received invitations. People who were poor had been turned away.",
+    question: "Next time you plan a gathering, who might be left out because of the cost?",
+    source: "Letter 45",
+    url: "https://al-islam.org/nahjul-balagha-part-2-letters-and-sayings/letter-45-uthman-ibn-hunayf-al-ansari",
+  },
+  {
+    topic: "Humanity",
+    scenario: "A new neighbor has just moved in. At a street gathering, you hear someone say that people of his faith wouldn’t feel at home here. What would you do?",
+    image: "humanity",
+    heading: "Who deserves our care?",
+    story: "Ali asked the man he chose to govern Egypt to treat everyone with kindness. Some, he reminded him, were his brothers in faith. Others were his equals in humanity.",
+    question: "Think of someone whose beliefs differ from yours. What could you do to make them feel welcome?",
+    source: "Letter 53",
+    url: "https://al-islam.org/sw/node/20881",
+  },
+];
