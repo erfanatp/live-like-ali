@@ -1,11 +1,20 @@
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  basePath,
+  ...(basePath ? {
+    output: "export",
+    trailingSlash: true,
+    images: { unoptimized: true },
+  } : {
+    cacheComponents: true,
+    partialPrefetching: true,
+  }),
   turbopack: {
     rules: {
       "*.css": {

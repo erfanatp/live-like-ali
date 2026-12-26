@@ -71,7 +71,7 @@ export default function Today() {
   return (
     <section id="today" className={styles.today} aria-labelledby="today-title">
       <div className={styles.art}>
-        <Image src="/img/ali/giving.webp" alt="" fill sizes="(max-width: 760px) 100vw, 55vw" />
+        <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/img/ali/giving.webp`} alt="" fill sizes="(max-width: 760px) 100vw, 55vw" />
       </div>
       <div className={styles.copy}>
         <div className="eyebrow">Today’s act of kindness</div>

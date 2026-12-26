@@ -8,7 +8,7 @@ export default function SiteFooter() {
       <div className={styles.columns}>
         <div className={styles.identity}>
           <Link href="/" className="brand">
-            <Image src="/icon.svg" width={46} height={46} alt="" />
+            <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/icon.svg`} width={46} height={46} alt="" />
             Live Like Ali
           </Link>
           <p>Stories from the life of Imam Ali and small ways to follow his example today.</p>

@@ -48,7 +48,7 @@ export default function Timeline() {
         {events.map(event => (
           <li key={event.image} id={`time-${event.image}`} tabIndex={-1}>
             <div className={styles.art}>
-              <Image src={`/img/ali/${event.image}.webp`} alt="" fill
+              <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/img/ali/${event.image}.webp`} alt="" fill
                 sizes="(max-width: 760px) 82vw, (max-width: 1500px) 36vw, 540px" />
             </div>
             <div className={styles.copy}>

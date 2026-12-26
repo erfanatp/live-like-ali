@@ -18,7 +18,7 @@ export default function HomeSections() {
     <>
       <section id="intro" className={styles.intro} aria-labelledby="intro-title">
         <div className={styles.arch}>
-          <Image src="/img/ali/home.webp" alt="" fill sizes="(max-width: 760px) 78vw, 35vw" />
+          <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/img/ali/home.webp`} alt="" fill sizes="(max-width: 760px) 78vw, 35vw" />
         </div>
         <div>
           <div className="eyebrow">His life</div>
@@ -33,7 +33,7 @@ export default function HomeSections() {
 
       <section className={styles.choices} aria-labelledby="choices-title">
         <div className={styles.painting}>
-          <Image src={`/img/ali/${selected.image}.webp`} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" />
+          <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/img/ali/${selected.image}.webp`} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" />
         </div>
         <div className={styles.content}>
           <div className="eyebrow">Everyday choices</div>

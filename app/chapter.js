@@ -6,7 +6,7 @@ export function Artwork({ name, hero = name === "cover" }) {
   return (
     <div className={styles.art}>
       <Image
-        src={`/img/ali/${name}.webp`}
+        src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/img/ali/${name}.webp`}
         alt=""
         fill
         preload={hero}

@@ -67,7 +67,7 @@ export default function SiteShell({ children }) {
   return (
     <DialogContext.Provider value={{ dialog, dialogOpen, open }}>
       <header className="site-header" ref={header}>
-        <Link href="/" className="brand"><Image src="/icon.svg" width={46} height={46} alt="" />Live Like Ali</Link>
+        <Link href="/" className="brand"><Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/icon.svg`} width={46} height={46} alt="" />Live Like Ali</Link>
         <nav aria-label="Main">
           {navigation.map(item => item.href ? (
             <Link key={item.href} href={item.href}>{item.title}</Link>

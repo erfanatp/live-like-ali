@@ -42,7 +42,7 @@
 .origins em { margin: 0; }
 .reach {
   text-align: center;
-  background: linear-gradient(#17120ee6, #201609a8, #17120ee6), url('/img/hero-desert-background.webp') center / cover;
+  background: linear-gradient(#17120ee6, #201609a8, #17120ee6), url('../../public/img/hero-desert-background.webp') center / cover;
 }
 .reach span {
   display: block;

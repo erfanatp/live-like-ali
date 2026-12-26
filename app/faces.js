@@ -63,7 +63,7 @@ export default function Faces() {
           return (
             <button key={face.title} className={wide ? styles.wide : undefined}
               aria-haspopup="dialog" onClick={() => open(face)}>
-              <Image src={`/img/ali/${face.image}.webp`} alt="" fill
+              <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/img/ali/${face.image}.webp`} alt="" fill
                 sizes={wide ? "(max-width: 760px) 90vw, 58vw" : "(max-width: 760px) 45vw, 29vw"} />
               <span className={styles.caption}>
                 <span className={styles.title}>{face.title}</span>
